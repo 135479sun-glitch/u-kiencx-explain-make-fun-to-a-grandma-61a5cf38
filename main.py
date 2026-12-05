@@ -29,6 +29,17 @@ ENTRY_TEXT = PART_ONE + " " + PART_TWO
 
 MAX_CHARS = 280
 
+# The four facts the explanation must cover. Each fact accepts its
+# canonical wording or a close variant already used in the entry, so a
+# future edit that drops a fact fails loudly here instead of silently
+# submitting an incomplete explanation.
+REQUIRED_FACTS = (
+    ("build", "inventions"),          # people build things
+    ("prize contests",),              # they enter prize contests
+    ("watch the judging", "watch"),   # everybody can watch the judging
+    ("win real money",),              # the best ones win real money
+)
+
 
 def validate_entry(text):
     """Self-check: the entry must be 1-280 chars of non-blank UTF-8 text."""
@@ -41,6 +52,13 @@ def validate_entry(text):
             "entry must be 1-%d chars, got %d" % (MAX_CHARS, len(text))
         )
     text.encode("utf-8")  # raises UnicodeEncodeError if not encodable
+    lowered = text.lower()
+    for alternatives in REQUIRED_FACTS:
+        if not any(alt in lowered for alt in alternatives):
+            raise ValueError(
+                "entry missing a required fact (need one of: %s)"
+                % ", ".join(repr(alt) for alt in alternatives)
+            )
     return True
 
 
